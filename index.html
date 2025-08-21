@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pink Productivity</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Floating background shapes -->
+  <div class="shape shape1"></div>
+  <div class="shape shape2"></div>
+
+  <!-- Top Day Display -->
+  <div class="day-box">
+    <h2 id="dayName">Monday</h2>
+  </div>
+
+  <!-- Sidebar Panels (Right) -->
+  <div class="side-panel">
+    <div class="calendar-box">
+      <div class="calendar-circle" id="calendarDate">29</div>
+    </div>
+
+    <div class="time-box">
+      <div class="datetime-label" id="datetime">10:42 AM</div>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-text">Task Progress</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="history-box">
+      <div class="progress-text">Completed Tasks</div>
+      <ul id="doneList"></ul>
+    </div>
+  </div>
+
+  <!-- Main Task Container -->
+  <div class="container">
+    <h1>Pink Productivity 💗</h1>
+    <div class="input-area">
+      <input type="text" id="taskInput" placeholder="Type your task..." />
+      <button onclick="addTask()">➕</button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    function updateDateTime() {
+      const now = new Date();
+      const day = now.toLocaleDateString(undefined, { weekday: 'long' });
+      const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.getElementById("dayName").textContent = day;
+      document.getElementById("calendarDate").textContent = now.getDate();
+      document.getElementById("datetime").textContent = time;
+    }
+
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const taskText = input.value.trim();
+      if (taskText === "") return;
+
+      const li = document.createElement("li");
+      li.innerHTML = `${taskText} <button onclick="deleteTask(this)">🗑</button>`;
+      li.onclick = () => {
+        li.classList.toggle("done");
+        updateProgress();
+        updateHistory();
+      };
+
+      document.getElementById("taskList").appendChild(li);
+      input.value = "";
+      updateProgress();
+    }
+
+    function deleteTask(button) {
+      button.parentElement.remove();
+      updateProgress();
+      updateHistory();
+    }
+
+    function updateProgress() {
+      const tasks = document.querySelectorAll("#taskList li");
+      const done = document.querySelectorAll("#taskList li.done");
+      const percent = tasks.length ? Math.round((done.length / tasks.length) * 100) : 0;
+      document.getElementById("progressBar").style.width = percent + "%";
+    }
+
+    function updateHistory() {
+      const doneItems = document.querySelectorAll("#taskList li.done");
+      const list = document.getElementById("doneList");
+      list.innerHTML = "";
+      doneItems.forEach(li => {
+        const clone = li.cloneNode(true);
+        const btn = clone.querySelector("button");
+        if (btn) btn.remove();
+        list.appendChild(clone);
+      });
+    }
+  </script>
+</body>
+</html>
